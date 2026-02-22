@@ -29,6 +29,10 @@ app.get('/viewers', (req, res) => {
     res.render('viewers');
 });
 
+app.get('/progress', (req, res) => {
+    res.render('progress');
+});
+
 // API endpoint for donations
 app.post('/donate', (req, res) => {
     const { name, amount, message } = req.body;

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Donation Progress</title>
+    <script src="/socket.io/socket.io.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            width: 1920px;
+            height: 1080px;
+            overflow: hidden;
+            font-family: 'Segoe UI', sans-serif;
+        }
+        
+        #progress-container {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 800px;
+            padding: 20px 30px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 20px;
+            border: 3px solid #ff006e;
+        }
+        
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .goal-text {
+            color: #fff;
+            font-size: 24px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+        }
+        
+        .goal-text span {
+            color: #ffdd00;
+        }
+        
+        .amount-text {
+            color: #fff;
+            font-size: 28px;
+            font-weight: bold;
+        }
+        
+        .amount-text .current {
+            color: #00ff88;
+        }
+        
+        .amount-text .target {
+            color: #ffdd00;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff006e, #ffdd00);
+            border-radius: 15px;
+            transition: width 0.5s ease;
+            position: relative;
+        }
+        
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .percentage {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #fff;
+            font-size: 16px;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
+        }
+    </style>
+</head>
+<body>
+    <div id="progress-container">
+        <div class="progress-header">
+            <div class="goal-text">🎯 เป้าหมาย <span>1,000,000 บาท</span></div>
+            <div class="amount-text">
+                <span class="current" id="currentAmount">0</span> / 
+                <span class="target">1,000,000</span> บาท
+            </div>
+        </div>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            <div class="percentage" id="percentage">0%</div>
+        </div>
+    </div>
+    
+    <script>
+        const socket = io();
+        const currentAmountEl = document.getElementById('currentAmount');
+        const progressFillEl = document.getElementById('progressFill');
+        const percentageEl = document.getElementById('percentage');
+        
+        // Fake donation total - start with random amount between 50,000 - 300,000
+        let totalDonations = Math.floor(Math.random() * 250000) + 50000;
+        const GOAL = 1000000;
+        
+        function updateProgress() {
+            const percentage = Math.min((totalDonations / GOAL) * 100, 100);
+            
+            currentAmountEl.textContent = totalDonations.toLocaleString();
+            progressFillEl.style.width = percentage + '%';
+            percentageEl.textContent = percentage.toFixed(1) + '%';
+        }
+        
+        // Initial update
+        updateProgress();
+        
+        // Receive real donations
+        socket.on('donation', (data) => {
+            totalDonations += data.amount;
+            updateProgress();
+        });
+        
+        // Fake gradual increase every 10-30 seconds
+        function fakeGradualIncrease() {
+            const increase = Math.floor(Math.random() * 500) + 100; // 100-600 baht
+            totalDonations += increase;
+            updateProgress();
+            
+            // Schedule next increase
+            const delay = Math.floor(Math.random() * 20000) + 10000; // 10-30 seconds
+            setTimeout(fakeGradualIncrease, delay);
+        }
+        
+        // Start fake increases
+        setTimeout(fakeGradualIncrease, 15000);
+    </script>
+</body>
+</html>
