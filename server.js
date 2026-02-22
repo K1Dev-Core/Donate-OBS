@@ -25,6 +25,10 @@ app.get('/overlay', (req, res) => {
     res.render('overlay');
 });
 
+app.get('/viewers', (req, res) => {
+    res.render('viewers');
+});
+
 // API endpoint for donations
 app.post('/donate', (req, res) => {
     const { name, amount, message } = req.body;

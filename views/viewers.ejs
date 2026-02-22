@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Viewers</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            width: 1920px;
+            height: 1080px;
+            overflow: hidden;
+            font-family: 'Segoe UI', sans-serif;
+        }
+        
+        #viewer-container {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 20px;
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 30px;
+        }
+        
+        .youtube-icon {
+            width: 32px;
+            height: 32px;
+        }
+        
+        .viewer-count {
+            color: #fff;
+            font-size: 24px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+        }
+        
+        .live-indicator {
+            width: 10px;
+            height: 10px;
+            background: #ff0000;
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+            margin-left: 5px;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.6; transform: scale(1.2); }
+        }
+    </style>
+</head>
+<body>
+    <div id="viewer-container">
+        <img src="/youtube.png" alt="YouTube" class="youtube-icon">
+        <span class="viewer-count" id="viewerCount">420</span>
+        <div class="live-indicator"></div>
+    </div>
+    
+    <script>
+        const viewerCountEl = document.getElementById('viewerCount');
+        
+        // Initial base count (100-800)
+        let baseCount = Math.floor(Math.random() * 700) + 100;
+        let currentCount = baseCount;
+        
+        function updateViewerCount() {
+            // Random fluctuation (-15 to +15)
+            const fluctuation = Math.floor(Math.random() * 31) - 15;
+            
+            // Occasionally have bigger jumps (-50 to +50) 10% chance
+            const bigJump = Math.random() < 0.1 ? Math.floor(Math.random() * 101) - 50 : 0;
+            
+            currentCount += fluctuation + bigJump;
+            
+            // Keep within realistic range (80-850)
+            if (currentCount < 80) currentCount = 80 + Math.floor(Math.random() * 20);
+            if (currentCount > 850) currentCount = 850 - Math.floor(Math.random() * 20);
+            
+            // Update display
+            viewerCountEl.textContent = currentCount.toLocaleString();
+        }
+        
+        // Update every 2-5 seconds randomly
+        function scheduleNextUpdate() {
+            const delay = Math.floor(Math.random() * 3000) + 2000;
+            setTimeout(() => {
+                updateViewerCount();
+                scheduleNextUpdate();
+            }, delay);
+        }
+        
+        // Start
+        scheduleNextUpdate();
+    </script>
+</body>
+</html>

@@ -67,6 +67,14 @@
             font-size: 28px;
             margin-top: 5px;
         }
+        
+        .donation-alert .banner-img {
+            width: 100%;
+            max-width: 400px;
+            height: auto;
+            margin-bottom: 15px;
+            border-radius: 10px;
+        }
     </style>
 </head>
 <body>
@@ -156,7 +164,8 @@
                 const alert = document.createElement('div');
                 alert.className = 'donation-alert';
                 
-                let text = `<span class="name">${escapeHtml(data.name)}</span> โดเนต <span class="amount">${data.amount.toLocaleString()} บาท</span>`;
+                let text = `<img src="/donate-banner.webp" class="banner-img" alt="Donate">`;
+                text += `<span class="name">${escapeHtml(data.name)}</span> โดเนต <span class="amount">${data.amount.toLocaleString()} บาท</span>`;
                 if (data.message) {
                     text += `<div class="msg">"${escapeHtml(data.message)}"</div>`;
                 }
