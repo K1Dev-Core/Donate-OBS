@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OBS Donation Overlay</title>
+    <script src="/socket.io/socket.io.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            width: 1920px;
+            height: 1080px;
+            overflow: hidden;
+        }
+        
+        #alert-container {
+            position: fixed;
+            top: 50px;
+            right: 50px;
+            width: 450px;
+            z-index: 1000;
+        }
+        
+        .donation-alert {
+            color: #070707a3;
+            padding: 15px 0;
+            font-size: 36px;
+            line-height: 1.5;
+            font-weight: bold;
+            text-shadow: 
+                -2px -2px 0 #000, 2px -2px 0 #000,
+                -2px 2px 0 #000, 2px 2px 0 #000,
+                0 0 10px rgba(0,0,0,0.8);
+            animation: slideIn 0.5s ease;
+        }
+        
+        .donation-alert.hiding {
+            animation: fadeOut 0.3s ease forwards;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(100px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+        
+        .donation-alert .name {
+            color: #00ff88;
+        }
+        
+        .donation-alert .amount {
+            color: #ffdd00;
+        }
+        
+        .donation-alert .msg {
+            color: #fff;
+            font-size: 28px;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div id="alert-container"></div>
+    
+    <script>
+        const socket = io();
+        const container = document.getElementById('alert-container');
+        
+        // Queue system
+        let donationQueue = [];
+        let isShowing = false;
+        
+        // TTS - Text to Speech
+        function speakDonation(name, amount, message) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                
+                let text = `${name} โดเนตมา ${amount} บาท`;
+                if (message && message.trim()) {
+                    text += ` ${message}`;
+                }
+                
+                const utterance = new SpeechSynthesisUtterance(text);
+                const voices = window.speechSynthesis.getVoices();
+                const thaiVoice = voices.find(v => v.lang.includes('th')) || voices.find(v => v.lang.includes('TH'));
+                
+                if (thaiVoice) utterance.voice = thaiVoice;
+                utterance.lang = 'th-TH';
+                utterance.rate = 0.9;
+                utterance.pitch = 1;
+                utterance.volume = 1;
+                
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+        
+        // Play intro MP3 then TTS
+        function playIntroThenTTS(name, amount, message) {
+            const audio = new Audio('/tt.mp3');
+            audio.volume = 0.8;
+            
+            return new Promise((resolve) => {
+                audio.onended = () => {
+                    speakDonation(name, amount, message);
+                    resolve();
+                };
+                
+                audio.onerror = () => {
+                    speakDonation(name, amount, message);
+                    resolve();
+                };
+                
+                audio.play().catch(() => {
+                    speakDonation(name, amount, message);
+                    resolve();
+                });
+            });
+        }
+        
+        // Load voices
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.getVoices();
+            window.speechSynthesis.onvoiceschanged = () => {
+                window.speechSynthesis.getVoices();
+            };
+        }
+        
+        // Process queue
+        async function processQueue() {
+            if (isShowing || donationQueue.length === 0) return;
+            
+            isShowing = true;
+            const data = donationQueue.shift();
+            
+            await showDonation(data);
+            
+            // Wait before showing next
+            await new Promise(r => setTimeout(r, 1000));
+            
+            isShowing = false;
+            processQueue();
+        }
+        
+        function showDonation(data) {
+            return new Promise((resolve) => {
+                const alert = document.createElement('div');
+                alert.className = 'donation-alert';
+                
+                let text = `<span class="name">${escapeHtml(data.name)}</span> โดเนต <span class="amount">${data.amount.toLocaleString()} บาท</span>`;
+                if (data.message) {
+                    text += `<div class="msg">"${escapeHtml(data.message)}"</div>`;
+                }
+                
+                alert.innerHTML = text;
+                container.appendChild(alert);
+                
+                // Play audio
+                const audioPromise = playIntroThenTTS(data.name, data.amount, data.message);
+                
+                // Wait for display time (6 seconds)
+                setTimeout(async () => {
+                    alert.classList.add('hiding');
+                    await new Promise(r => setTimeout(r, 300));
+                    alert.remove();
+                    resolve();
+                }, 6000);
+            });
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        socket.on('donation', (data) => {
+            console.log('Received donation:', data);
+            donationQueue.push(data);
+            processQueue();
+        });
+        
+        socket.on('connect', () => {
+            console.log('Connected to server');
+        });
+        
+        socket.on('disconnect', () => {
+            console.log('Disconnected from server');
+        });
+    </script>
+</body>
+</html>

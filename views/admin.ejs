@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Donate-OBS Admin</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #ffd93d;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: #fff;
+            border: 4px solid #000;
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 
+                8px 8px 0 #000,
+                8px 8px 0 4px #000;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #000;
+            margin-bottom: 10px;
+            font-size: 32px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            background: #ff006e;
+            padding: 15px;
+            color: #fff;
+            border: 4px solid #000;
+            box-shadow: 4px 4px 0 #000;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #000;
+            margin-bottom: 30px;
+            font-size: 16px;
+            font-weight: 700;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #000;
+            font-weight: 900;
+            text-transform: uppercase;
+            font-size: 14px;
+        }
+        
+        input[type="text"],
+        input[type="number"],
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: 4px solid #000;
+            font-size: 16px;
+            font-weight: 700;
+            background: #fff;
+            outline: none;
+        }
+        
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        textarea:focus {
+            background: #00d9ff;
+            color: #000;
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        
+        .btn-submit {
+            width: 100%;
+            padding: 20px;
+            background: #8338ec;
+            color: #fff;
+            border: 4px solid #000;
+            font-size: 20px;
+            font-weight: 900;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 6px 6px 0 #000;
+            transition: all 0.1s;
+        }
+        
+        .btn-submit:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 8px 8px 0 #000;
+        }
+        
+        .btn-submit:active {
+            transform: translate(4px, 4px);
+            box-shadow: 2px 2px 0 #000;
+        }
+        
+        .info-box {
+            background: #00ff88;
+            border: 4px solid #000;
+            padding: 20px;
+            margin-top: 25px;
+            box-shadow: 4px 4px 0 #000;
+        }
+        
+        .info-box h3 {
+            color: #000;
+            margin-bottom: 10px;
+            font-size: 18px;
+            font-weight: 900;
+            text-transform: uppercase;
+        }
+        
+        .info-box p {
+            color: #000;
+            font-size: 14px;
+            line-height: 1.6;
+            font-weight: 700;
+        }
+        
+        .info-box code {
+            background: #fff;
+            border: 2px solid #000;
+            padding: 3px 8px;
+            font-family: 'Courier New', monospace;
+            color: #ff006e;
+            font-weight: 900;
+        }
+        
+        .quick-test {
+            margin-top: 25px;
+            padding-top: 25px;
+            border-top: 4px dashed #000;
+        }
+        
+        .quick-test h3 {
+            color: #000;
+            margin-bottom: 15px;
+            font-size: 18px;
+            font-weight: 900;
+            text-transform: uppercase;
+        }
+        
+        .quick-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .btn-quick {
+            padding: 15px 25px;
+            background: #ff006e;
+            color: #fff;
+            border: 4px solid #000;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 900;
+            box-shadow: 4px 4px 0 #000;
+            transition: all 0.1s;
+        }
+        
+        .btn-quick:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0 #000;
+        }
+        
+        .btn-quick:active {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0 #000;
+        }
+        
+        #status {
+            margin-top: 20px;
+            padding: 15px;
+            text-align: center;
+            display: none;
+            font-weight: 900;
+            text-transform: uppercase;
+            border: 4px solid #000;
+            box-shadow: 4px 4px 0 #000;
+        }
+        
+        #status.success {
+            background: #00ff88;
+            color: #000;
+            display: block;
+        }
+        
+        #status.error {
+            background: #ff006e;
+            color: #fff;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎁 Donate-OBS</h1>
+        <p class="subtitle">ระบบโดเนตแจ้งเตือนบนหน้าจอ</p>
+        
+        <form id="donateForm">
+            <div class="form-group">
+                <label for="name">ชื่อผู้โดเนต</label>
+                <input type="text" id="name" name="name" placeholder="เช่น คุณสมชาย" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="amount">จำนวนเงิน (บาท)</label>
+                <input type="number" id="amount" name="amount" placeholder="เช่น 100" min="1" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="message">ข้อความ</label>
+                <textarea id="message" name="message" placeholder="ข้อความจากผู้โดเนต..."></textarea>
+            </div>
+            
+            <button type="submit" class="btn-submit" id="submitBtn">🚀 ส่งโดเนต</button>
+        </form>
+        
+        <div id="status"></div>
+        
+    
+    </div>
+
+    <script>
+        let isCooldown = false;
+        const COOLDOWN_TIME = 3000; // 3 seconds
+        const submitBtn = document.getElementById('submitBtn');
+        
+        document.getElementById('donateForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            if (isCooldown) {
+                showStatus('⏳ กรุณารอสักครู่...', 'error');
+                return;
+            }
+            
+            isCooldown = true;
+            submitBtn.disabled = true;
+            submitBtn.style.opacity = '0.5';
+            submitBtn.textContent = '⏳ กำลังส่ง...';
+            
+            const formData = {
+                name: document.getElementById('name').value,
+                amount: document.getElementById('amount').value,
+                message: document.getElementById('message').value
+            };
+            
+            try {
+                const response = await fetch('/donate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showStatus('✅ ส่งโดเนตสำเร็จ!', 'success');
+                    document.getElementById('donateForm').reset();
+                } else {
+                    showStatus('❌ ส่งไม่สำเร็จ กรุณาลองใหม่', 'error');
+                }
+            } catch (error) {
+                showStatus('❌ เกิดข้อผิดพลาด: ' + error.message, 'error');
+            }
+            
+            // Cooldown
+            setTimeout(() => {
+                isCooldown = false;
+                submitBtn.disabled = false;
+                submitBtn.style.opacity = '1';
+                submitBtn.textContent = '🚀 ส่งโดเนต';
+            }, COOLDOWN_TIME);
+        });
+        
+        function showStatus(message, type) {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.className = type;
+            
+            setTimeout(() => {
+                status.className = '';
+                status.style.display = 'none';
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
